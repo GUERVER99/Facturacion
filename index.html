@@ -6,6 +6,8 @@
     <title>Facturación Efectos y Pirotecnia Ricky Vanegas</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <style>
         :root {
             --primary-color: #d9534f;
@@ -14,14 +16,15 @@
         
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
         }
         
         body {
-            font-family: 'Arial', sans-serif;
-            margin: 0;
-            padding: 15px;
             background-color: #f9f9f9;
             line-height: 1.5;
+            padding: 15px;
         }
         
         .container {
@@ -42,27 +45,119 @@
             color: var(--primary-color);
         }
         
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 15px 0;
-            min-width: 600px;
+        .invoice-container {
+            padding: 20px;
+            background: white;
+            color: #000;
         }
         
-        th, td {
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 15px;
+        }
+        
+        .invoice-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .invoice-header p {
+            font-size: 16px;
+            margin: 5px 0;
+        }
+        
+        .company-info {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+        
+        .company-info table {
+            width: 100%;
+            border: none;
+        }
+        
+        .company-logo {
+            text-align: center;
+            vertical-align: middle;
+            width: 30%;
+        }
+        
+        .company-logo img {
+            max-width: 150px;
+            max-height: 100px;
+            object-fit: contain;
+        }
+        
+        .company-details {
+            text-align: left;
+            width: 70%;
+            padding-left: 20px;
+        }
+        
+        .client-info {
+            margin: 20px 0;
+        }
+        
+        .client-info table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .client-info td {
+            padding: 8px;
+            vertical-align: top;
+        }
+        
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .products-table th, .products-table td {
             border: 1px solid #ddd;
             padding: 10px;
             text-align: left;
         }
         
-        th {
+        .products-table th {
             background-color: var(--primary-color);
             color: white;
+        }
+        
+        .total-section {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-style: italic;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
             font-weight: bold;
         }
         
-        .product-row td {
-            vertical-align: middle;
+        input, select {
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
         }
         
         button {
@@ -81,40 +176,6 @@
             background-color: #c9302c;
         }
         
-        .company-logo {
-            max-width: 180px;
-            height: auto;
-            margin-bottom: 15px;
-            display: block;
-        }
-        
-        .company-info {
-            margin-bottom: 20px;
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        input, select {
-            padding: 8px;
-            margin: 5px 0;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            width: 100%;
-            max-width: 400px;
-        }
-        
-        .input-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        
         .btn-group {
             display: flex;
             flex-wrap: wrap;
@@ -122,52 +183,40 @@
             margin-top: 20px;
         }
         
-        .invoice-header {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .invoice-header-left, .invoice-header-right {
-            flex: 1;
-            min-width: 300px;
-        }
-        
-        .invoice-header-right {
-            text-align: right;
-        }
-        
-        .client-info {
-            background: var(--secondary-color);
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-        
-        .footer {
-            text-align: center;
-            font-size: 0.9em;
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid #eee;
+        .hidden {
+            display: none;
         }
         
         @media (max-width: 768px) {
             .container {
-                padding: 15px;
+                padding: 10px;
             }
             
-            .invoice-header-left, .invoice-header-right {
-                min-width: 100%;
+            .invoice-header h1 {
+                font-size: 20px;
             }
             
-            .invoice-header-right {
-                text-align: left;
+            .invoice-header p {
+                font-size: 14px;
             }
             
-            input, select {
-                max-width: 100%;
+            .company-info, .client-info {
+                font-size: 14px;
+            }
+            
+            .products-table th, .products-table td {
+                padding: 6px;
+                font-size: 12px;
+            }
+            
+            .client-info td {
+                display: block;
+                width: 100%;
+                padding: 5px 0;
+            }
+            
+            .client-info tr {
+                margin-bottom: 10px;
             }
             
             .btn-group {
@@ -176,6 +225,26 @@
             
             button {
                 width: 100%;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+                font-size: 12pt;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .form-section, .btn-group {
+                display: none !important;
+            }
+            
+            .invoice-section {
+                display: block !important;
             }
         }
     </style>
@@ -214,15 +283,15 @@
             </div>
             
             <h2>Productos/Servicios</h2>
-            <table id="productsTable">
+            <table class="products-table" id="productsTable">
                 <thead>
                     <tr>
                         <th>Código</th>
                         <th>Descripción</th>
-                        <th style="width: 80px;">Cantidad</th>
-                        <th style="width: 120px;">Precio Unitario</th>
-                        <th style="width: 120px;">Total</th>
-                        <th style="width: 100px;">Acción</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Total</th>
+                        <th>Acción</th>
                     </tr>
                 </thead>
                 <tbody id="productsBody">
@@ -238,33 +307,36 @@
         
         <!-- Factura generada (inicialmente oculta) -->
         <div id="invoiceSection" class="invoice-section hidden">
-            <div id="invoiceToPrint" style="padding: 20px; background: white;">
-                <!-- Encabezado con Logo y Datos de la Empresa -->
+            <div id="invoiceToPrint" class="invoice-container">
                 <div class="invoice-header">
-                    <div class="invoice-header-left">
-                        <img src="logo_ricky.png" alt="Efectos y Pirotecnia Ricky Vanegas" class="company-logo" id="logoPlaceholder">
-                        <div class="company-info">
-                            <h2>EFECTOS Y PIROTECNIA RICKY VANEGAS</h2>
-                            <p>República de Venezuela Mz 18 Lt 21<br>
-                            Tel: 3006810079<br>
-                            Email: pdelriocano@gmail.com<br>
-                            Cédula: 1148692376</p>
-                        </div>
-                    </div>
-                    <div class="invoice-header-right">
-                        <h1 style="margin: 0; color: var(--primary-color);">FACTURA ELECTRÓNICA</h1>
-                        <p style="margin: 5px 0;"><strong>No.</strong> <span id="invoiceNumber">FAC-001-2024</span></p>
-                        <p style="margin: 5px 0;"><strong>Fecha:</strong> <span id="invoiceDate"></span></p>
-                    </div>
+                    <h1>FACTURA ELECTRÓNICA</h1>
+                    <p><strong>No.</strong> <span id="invoiceNumber">FAC-001-2025</span></p>
+                    <p><strong>Fecha:</strong> <span id="invoiceDate"></span></p>
                 </div>
-
-                <!-- Datos del Cliente -->
-                <div class="client-info">
-                    <h3 style="margin: 0 0 10px 0;">DATOS DEL CLIENTE</h3>
-                    <table width="100%">
+                
+                <div class="company-info">
+                    <table>
                         <tr>
-                            <td width="50%"><strong>Nombre/Razón Social:</strong> <span id="invoiceClientName"></span></td>
-                            <td width="50%"><strong>Identificación:</strong> <span id="invoiceClientId"></span></td>
+                            <td class="company-logo">
+                                <img src="logo_ricky.png" alt="Logo Ricky Vanegas" id="companyLogo">
+                            </td>
+                            <td class="company-details">
+                                <h2>EFECTOS Y PIROTECNIA RICKY VANEGAS</h2>
+                                <p>República de Venezuela Mz 18 Lt 21<br>
+                                Tel: 3006810079<br>
+                                Email: pdelriocano@gmail.com<br>
+                                Cédula: 1148692376</p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="client-info">
+                    <h3>DATOS DEL CLIENTE</h3>
+                    <table>
+                        <tr>
+                            <td><strong>Nombre/Razón Social:</strong> <span id="invoiceClientName"></span></td>
+                            <td><strong>Identificación:</strong> <span id="invoiceClientId"></span></td>
                         </tr>
                         <tr>
                             <td><strong>Dirección:</strong> <span id="invoiceClientAddress"></span></td>
@@ -276,39 +348,26 @@
                         </tr>
                     </table>
                 </div>
-
-                <!-- Detalle de Productos -->
-                <table id="invoiceProductsTable">
+                
+                <table class="products-table" id="invoiceProductsTable">
                     <thead>
-                        <tr style="background: var(--primary-color); color: white;">
+                        <tr>
                             <th>Código</th>
                             <th>Descripción</th>
-                            <th style="text-align: center;">Cantidad</th>
-                            <th style="text-align: right;">Precio Unitario</th>
-                            <th style="text-align: right;">Total</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Total</th>
                         </tr>
                     </thead>
                     <tbody id="invoiceProductsBody">
                         <!-- Los productos se añadirán aquí -->
                     </tbody>
                 </table>
-
-                <!-- Totales -->
-                <table style="margin-top: 20px;">
-                    <tr>
-                        <td width="70%"></td>
-                        <td width="30%">
-                            <table width="100%">
-                                <tr style="font-size: 1.1em;">
-                                    <td><strong>TOTAL:</strong></td>
-                                    <td style="text-align: right;"><strong id="invoiceTotal">$0</strong></td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-
-                <!-- Pie de Página -->
+                
+                <div class="total-section">
+                    <p><strong>TOTAL:</strong> <span id="invoiceTotal">$0</span></p>
+                </div>
+                
                 <div class="footer">
                     <p>¡Gracias por su compra!</p>
                     <p>Efectos y Pirotecnia Ricky Vanegas - Cédula: 1148692376</p>
@@ -316,6 +375,7 @@
             </div>
             
             <div class="btn-group">
+                <button onclick="downloadWord()">Descargar Word</button>
                 <button onclick="downloadPDF()">Descargar PDF</button>
                 <button onclick="window.print()">Imprimir Factura</button>
                 <button onclick="newInvoice()">Nueva Factura</button>
@@ -327,6 +387,7 @@
         // Variables globales
         let invoiceCounter = 1;
         const today = new Date();
+        const { jsPDF } = window.jspdf;
         
         // Inicializar la página
         document.addEventListener('DOMContentLoaded', function() {
@@ -343,12 +404,12 @@
             const row = document.createElement('tr');
             row.className = 'product-row';
             row.innerHTML = `
-                <td><input type="text" class="product-code"></td>
+                <td><input type="text" class="product-code" style="width: 60px;"></td>
                 <td><input type="text" class="product-description"></td>
-                <td><input type="number" class="product-quantity" min="1" value="1" style="width: 70px;"></td>
-                <td><input type="number" class="product-price" min="0" step="0.01" value="0" style="width: 100px;"></td>
+                <td><input type="number" class="product-quantity" min="1" value="1" style="width: 60px;"></td>
+                <td><input type="number" class="product-price" min="0" step="0.01" value="0" style="width: 80px;"></td>
                 <td class="product-total">$0.00</td>
-                <td><button onclick="removeProductRow(this)" style="padding: 5px 8px; width: 100%;">Eliminar</button></td>
+                <td><button onclick="removeProductRow(this)" style="padding: 5px 8px;">Eliminar</button></td>
             `;
             tbody.appendChild(row);
             
@@ -358,8 +419,6 @@
             
             quantityInput.addEventListener('change', calculateRowTotal);
             priceInput.addEventListener('change', calculateRowTotal);
-            quantityInput.addEventListener('input', calculateRowTotal);
-            priceInput.addEventListener('input', calculateRowTotal);
         }
         
         // Función para eliminar fila de producto
@@ -441,9 +500,9 @@
                     invoiceRow.innerHTML = `
                         <td>${code}</td>
                         <td>${description}</td>
-                        <td style="text-align: center;">${quantity}</td>
-                        <td style="text-align: right;">${formatCurrency(price)}</td>
-                        <td style="text-align: right;">${formatCurrency(rowTotal)}</td>
+                        <td>${quantity}</td>
+                        <td>${formatCurrency(price)}</td>
+                        <td>${formatCurrency(rowTotal)}</td>
                     `;
                     invoiceBody.appendChild(invoiceRow);
                     
@@ -466,30 +525,357 @@
         
         // Función para descargar PDF
         function downloadPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF('p', 'pt', 'a4');
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4',
+                hotfixes: ["px_scaling"]
+            });
+            
             const invoiceElement = document.getElementById('invoiceToPrint');
-            
-            // Ocultar botones temporalmente
             const buttons = document.querySelectorAll('.btn-group');
-            buttons.forEach(btnGroup => btnGroup.style.display = 'none');
             
-            html2canvas(invoiceElement, {
+            // Ocultar botones
+            buttons.forEach(btn => btn.style.visibility = 'hidden');
+            
+            // Configuración optimizada para html2canvas
+            const options = {
                 scale: 2,
-                logging: false,
+                logging: true,
                 useCORS: true,
-                scrollX: 0,
-                scrollY: 0
-            }).then(canvas => {
+                allowTaint: true,
+                letterRendering: true,
+                backgroundColor: '#FFFFFF',
+                windowWidth: invoiceElement.scrollWidth,
+                windowHeight: invoiceElement.scrollHeight,
+                width: invoiceElement.scrollWidth,
+                height: invoiceElement.scrollHeight
+            };
+            
+            html2canvas(invoiceElement, options).then(canvas => {
+                // Restaurar visibilidad de botones
+                buttons.forEach(btn => btn.style.visibility = 'visible');
+                
+                // Ajustar tamaño para PDF
                 const imgData = canvas.toDataURL('image/png');
-                const imgWidth = doc.internal.pageSize.getWidth() - 40;
+                const imgWidth = doc.internal.pageSize.getWidth() - 20;
                 const imgHeight = (canvas.height * imgWidth) / canvas.width;
                 
-                doc.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight);
-                doc.save(`Factura_${document.getElementById('invoiceNumber').textContent}.pdf`);
+                // Agregar imagen al PDF
+                doc.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
                 
-                // Mostrar botones nuevamente
-                buttons.forEach(btnGroup => btnGroup.style.display = '');
+                // Guardar PDF
+                doc.save(`Factura_${document.getElementById('invoiceNumber').textContent}.pdf`);
+            });
+        }
+        
+        // Función para descargar en Word
+        async function downloadWord() {
+            try {
+                if (!window.docx) {
+                    throw new Error("La librería docx no está disponible");
+                }
+                
+                const { Document, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, AlignmentType, ImageRun } = window.docx;
+                
+                // Obtener datos de la factura
+                const invoiceNumber = document.getElementById('invoiceNumber').textContent;
+                const invoiceDate = document.getElementById('invoiceDate').textContent;
+                const clientName = document.getElementById('invoiceClientName').textContent;
+                const clientId = document.getElementById('invoiceClientId').textContent;
+                const total = document.getElementById('invoiceTotal').textContent;
+                
+                // Obtener productos
+                const productRows = document.querySelectorAll('#invoiceProductsBody tr');
+                const products = [];
+                
+                productRows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    products.push({
+                        code: cells[0].textContent,
+                        description: cells[1].textContent,
+                        quantity: cells[2].textContent,
+                        price: cells[3].textContent,
+                        total: cells[4].textContent
+                    });
+                });
+                
+                // Convertir el logo a base64 para incluirlo en el Word
+                const logoImg = document.getElementById('companyLogo');
+                let logoBase64 = '';
+                
+                try {
+                    // Si el logo es una URL externa, necesitamos convertirlo a base64
+                    if (logoImg.src.startsWith('http')) {
+                        logoBase64 = await getBase64FromImageUrl(logoImg.src);
+                    } else {
+                        // Si es una imagen local, ya debería estar en base64
+                        logoBase64 = logoImg.src;
+                    }
+                } catch (e) {
+                    console.error("Error al procesar el logo:", e);
+                }
+                
+                // Crear documento Word
+                const doc = new Document({
+                    sections: [{
+                        properties: {},
+                        children: [
+                            // Encabezado
+                            new Paragraph({
+                                text: "FACTURA ELECTRÓNICA",
+                                heading: HeadingLevel.HEADING_1,
+                                alignment: AlignmentType.CENTER,
+                                spacing: { after: 200 }
+                            }),
+                            
+                            // Número y fecha
+                            new Paragraph({
+                                children: [
+                                    new TextRun({
+                                        text: `No. ${invoiceNumber}`,
+                                        bold: true
+                                    }),
+                                    new TextRun({
+                                        text: "\t\t\t",
+                                    }),
+                                    new TextRun({
+                                        text: `Fecha: ${invoiceDate}`,
+                                        bold: true
+                                    })
+                                ],
+                                alignment: AlignmentType.CENTER,
+                                spacing: { after: 200 }
+                            }),
+                            
+                            // Tabla para logo y datos de la empresa
+                            new Table({
+                                width: { size: 100, type: "pct" },
+                                columnWidths: [30, 70],
+                                rows: [
+                                    new TableRow({
+                                        children: [
+                                            // Celda para el logo
+                                            new TableCell({
+                                                children: logoBase64 ? [
+                                                    new Paragraph({
+                                                        children: [
+                                                            new ImageRun({
+                                                                data: logoBase64,
+                                                                transformation: {
+                                                                    width: 100,
+                                                                    height: 60
+                                                                }
+                                                            })
+                                                        ],
+                                                        alignment: AlignmentType.CENTER
+                                                    })
+                                                ] : [],
+                                                width: { size: 30, type: "pct" }
+                                            }),
+                                            // Celda para los datos de la empresa
+                                            new TableCell({
+                                                children: [
+                                                    new Paragraph({
+                                                        text: "EFECTOS Y PIROTECNIA RICKY VANEGAS",
+                                                        heading: HeadingLevel.HEADING_2,
+                                                        alignment: AlignmentType.LEFT
+                                                    }),
+                                                    new Paragraph({
+                                                        text: "República de Venezuela Mz 18 Lt 21",
+                                                        alignment: AlignmentType.LEFT
+                                                    }),
+                                                    new Paragraph({
+                                                        text: "Tel: 3006810079",
+                                                        alignment: AlignmentType.LEFT
+                                                    }),
+                                                    new Paragraph({
+                                                        text: "Email: pdelriocano@gmail.com",
+                                                        alignment: AlignmentType.LEFT
+                                                    }),
+                                                    new Paragraph({
+                                                        text: "Cédula: 1148692376",
+                                                        alignment: AlignmentType.LEFT
+                                                    })
+                                                ],
+                                                width: { size: 70, type: "pct" }
+                                            })
+                                        ]
+                                    })
+                                ]
+                            }),
+                            
+                            // Espacio antes de datos del cliente
+                            new Paragraph({
+                                text: "",
+                                spacing: { before: 300 }
+                            }),
+                            
+                            // Datos del cliente
+                            new Paragraph({
+                                text: "DATOS DEL CLIENTE",
+                                heading: HeadingLevel.HEADING_3,
+                                spacing: { after: 100 }
+                            }),
+                            
+                            // Tabla de datos del cliente
+                            new Table({
+                                width: { size: 100, type: "pct" },
+                                rows: [
+                                    new TableRow({
+                                        children: [
+                                            new TableCell({
+                                                children: [new Paragraph("Nombre/Razón Social: " + clientName)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Identificación: " + clientId)]
+                                            })
+                                        ]
+                                    }),
+                                    new TableRow({
+                                        children: [
+                                            new TableCell({
+                                                children: [new Paragraph("Dirección: " + document.getElementById('invoiceClientAddress').textContent)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Teléfono: " + document.getElementById('invoiceClientPhone').textContent)]
+                                            })
+                                        ]
+                                    }),
+                                    new TableRow({
+                                        children: [
+                                            new TableCell({
+                                                children: [new Paragraph("Email: " + document.getElementById('invoiceClientEmail').textContent)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Fecha de Vencimiento: " + document.getElementById('invoiceDueDate').textContent)]
+                                            })
+                                        ]
+                                    })
+                                ]
+                            }),
+                            
+                            // Espacio antes de productos
+                            new Paragraph({
+                                text: "",
+                                spacing: { after: 300 }
+                            }),
+                            
+                            // Tabla de productos
+                            new Table({
+                                width: { size: 100, type: "pct" },
+                                columnWidths: [15, 35, 15, 15, 20],
+                                rows: [
+                                    // Encabezados de tabla
+                                    new TableRow({
+                                        children: [
+                                            new TableCell({
+                                                children: [new Paragraph("Código", { bold: true })],
+                                                shading: { fill: "D9534F" }
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Descripción", { bold: true })],
+                                                shading: { fill: "D9534F" }
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Cantidad", { bold: true })],
+                                                shading: { fill: "D9534F" }
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Precio Unitario", { bold: true })],
+                                                shading: { fill: "D9534F" }
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph("Total", { bold: true })],
+                                                shading: { fill: "D9534F" }
+                                            })
+                                        ]
+                                    }),
+                                    // Filas de productos
+                                    ...products.map(product => new TableRow({
+                                        children: [
+                                            new TableCell({
+                                                children: [new Paragraph(product.code)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph(product.description)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph(product.quantity)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph(product.price)]
+                                            }),
+                                            new TableCell({
+                                                children: [new Paragraph(product.total)]
+                                            })
+                                        ]
+                                    }))
+                                ]
+                            }),
+                            
+                            // Total
+                            new Paragraph({
+                                text: "",
+                                spacing: { before: 300 }
+                            }),
+                            
+                            new Paragraph({
+                                children: [
+                                    new TextRun({
+                                        text: "TOTAL: ",
+                                        bold: true
+                                    }),
+                                    new TextRun({
+                                        text: total,
+                                        bold: true
+                                    })
+                                ],
+                                alignment: AlignmentType.RIGHT,
+                                spacing: { after: 300 }
+                            }),
+                            
+                            // Pie de página
+                            new Paragraph({
+                                text: "¡Gracias por su compra!",
+                                alignment: AlignmentType.CENTER
+                            }),
+                            
+                            new Paragraph({
+                                text: "Efectos y Pirotecnia Ricky Vanegas - Cédula: 1148692376",
+                                alignment: AlignmentType.CENTER
+                            })
+                        ]
+                    }]
+                });
+                
+                // Generar y descargar el documento
+                const blob = await window.docx.Packer.toBlob(doc);
+                saveAs(blob, `Factura_${invoiceNumber}.docx`);
+            } catch (error) {
+                console.error("Error al generar documento Word:", error);
+                alert("Error al generar el documento Word. Intente nuevamente o use la opción PDF.");
+            }
+        }
+        
+        // Función auxiliar para convertir imagen a base64 desde URL
+        function getBase64FromImageUrl(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'Anonymous';
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.height = img.naturalHeight;
+                    canvas.width = img.naturalWidth;
+                    ctx.drawImage(img, 0, 0);
+                    const dataUrl = canvas.toDataURL();
+                    resolve(dataUrl);
+                };
+                img.onerror = error => {
+                    reject(error);
+                };
+                img.src = url;
             });
         }
         
